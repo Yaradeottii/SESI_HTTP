@@ -1,4 +1,4 @@
-const express = require('express');
+    const express = require('express');
 
 const app = express();
 
@@ -18,7 +18,8 @@ let alunos = [
         nome: "Pedro",
         email: "pedro@email.com",
         turma: "TDS2026"
-    }
+    },
+ 
 ];
 
 // GET - Listar todos os alunos
@@ -37,6 +38,7 @@ app.get("/alunos/:id", (req, res) => {
             mensagem: "Aluno não encontrado."
         });
     }
+    res.status(200).json(aluno);
 })
 
 // POST - Cadastrar aluno
@@ -91,7 +93,7 @@ app.put("/aluno/:id", (req, res) => {
     res.status(200).json(alunos[indice]);
 });
 
-// DELETE - Excluir aluno - desafio montar estrutura
+// DELETE - Excluir aluno
 app.delete("/aluno/:id", (req, res) => {
     const id = Number(req.params.id);
 
@@ -105,4 +107,42 @@ app.delete("/aluno/:id", (req, res) => {
 
     alunos = alunos.filter(a => a.id !== id);
     res.status(204).send();
+});
+
+// PATCH - Aualiza apenas os campos que você deseja modificar, sem alterar os outros
+
+app.patch("/alunos/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    const indice = alunos.findIndex(a => a.id === id);
+
+    if (indice === -1) {
+        return res.status(404).json({
+            mensagem: "Aluno não encontrado"
+        });
+    }
+
+    const { nome, email, turma } = req.body;
+
+    if (nome) {
+    alunos[indice].nome = nome;
+    }
+
+    if (email) {
+    alunos[indice].email = email;
+    }
+
+    if (turma) {
+    alunos[indice].turma = turma;
+    }
+
+    res.status(200).json({
+        mensagem: "Aluno atualizado com sucesso!",
+        aluno: alunos[indice]
+    });
+});
+
+// Iniciar servidor
+app.listen(PORT, () => {
+    console.log(`API executando em http://localhost:${PORT}`);
 });
